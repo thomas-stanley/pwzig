@@ -1,0 +1,3 @@
+# pwzig
+
+Zig Password Generator
