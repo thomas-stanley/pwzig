@@ -3,8 +3,6 @@ const options = @import("options.zig");
 
 // to add: -l and --length, -h and --help, --no-lower, --no-upper, --no-numbers, --no-symbols
 
-// must fix if all flags are activated
-
 pub fn arg_parse(args_const: std.process.Args.Iterator) !options.Options {
     var args = args_const;
     _ = args.next(); // Executable name
@@ -27,6 +25,14 @@ pub fn arg_parse(args_const: std.process.Args.Iterator) !options.Options {
         } else if (std.mem.eql(u8, arg, "--no-symbols")) {
             user_options.symbols = false;
         }
+    }
+
+    if (!user_options.lowercase and
+        !user_options.uppercase and
+        !user_options.numbers and
+        !user_options.symbols)
+    {
+        return error.EmptyCharset;
     }
 
     return user_options;
