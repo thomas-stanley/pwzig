@@ -3,5 +3,5 @@ pub const Options = struct {
     lowercase: bool = true,
     uppercase: bool = true,
     numbers: bool = true,
-    symbols: bool = false,
+    symbols: bool = true,
 };
