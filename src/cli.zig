@@ -16,7 +16,7 @@ const flags = [_]Flag{
     .{ .short = null, .long = "no-symbols", .help = "Disable symbols" },
 };
 
-pub fn arg_parse(args_const: std.process.Args.Iterator) !options.Options {
+pub fn arg_parse(args_const: anytype) !options.Options {
     var args = args_const;
     _ = args.next(); // Executable name
 
@@ -66,4 +66,78 @@ pub fn help_text(stdout: *std.Io.Writer) !void {
             try stdout.print("    --{s:<15}\t{s}\n", .{ flag.long, flag.help });
         }
     }
+}
+
+fn test_parse(command: []const u8) !options.Options {
+    const arena = std.testing.allocator;
+    var args = try std.process.Args.IteratorGeneral(.{}).init(arena, command);
+    defer args.deinit();
+    return arg_parse(args);
+}
+
+test "Processes default parameters" {
+    const command = "pwzig";
+    const output_options = try test_parse(command);
+
+    try std.testing.expectEqual(options.Options{}, output_options);
+}
+
+test "Processes valid help flag" {
+    const command = "pwzig -h";
+    const output_options = try test_parse(command);
+
+    try std.testing.expect(output_options.help);
+}
+
+test "Processes valid length flag" {
+    const command = "pwzig -l 32";
+    const output_options = try test_parse(command);
+
+    try std.testing.expectEqual(@as(u8, 32), output_options.length);
+    try std.testing.expect(!output_options.help);
+    try std.testing.expect(output_options.lowercase);
+    try std.testing.expect(output_options.uppercase);
+    try std.testing.expect(output_options.numbers);
+    try std.testing.expect(output_options.symbols);
+}
+
+test "Rejects too large length" {
+    const command = "pwzig -l 256";
+
+    try std.testing.expectError(error.Overflow, test_parse(command));
+}
+
+test "Rejects invalid length" {
+    const command = "pwzig -l invalid";
+
+    try std.testing.expectError(error.InvalidCharacter, test_parse(command));
+}
+
+test "Rejects missing length" {
+    const command = "pwzig -l";
+
+    try std.testing.expectError(error.MissingLengthValue, test_parse(command));
+}
+
+test "Processes valid charset restrictor flag" {
+    const command = "pwzig --no-lower";
+    const output_options = try test_parse(command);
+
+    try std.testing.expect(!output_options.help);
+    try std.testing.expect(!output_options.lowercase);
+    try std.testing.expect(output_options.uppercase);
+    try std.testing.expect(output_options.numbers);
+    try std.testing.expect(output_options.symbols);
+}
+
+test "Rejects unknown flag" {
+    const command = "pwzig unknownflag";
+
+    try std.testing.expectError(error.InvalidArgument, test_parse(command));
+}
+
+test "Rejects all charset restrictions active" {
+    const command = "pwzig --no-lower --no-upper --no-numbers --no-symbols";
+
+    try std.testing.expectError(error.EmptyCharset, test_parse(command));
 }
