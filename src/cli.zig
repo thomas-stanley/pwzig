@@ -41,6 +41,8 @@ pub fn arg_parse(args_const: std.process.Args.Iterator) !options.Options {
             user_options.numbers = false;
         } else if (std.mem.eql(u8, arg, "--no-symbols")) {
             user_options.symbols = false;
+        } else {
+            return error.InvalidArgument;
         }
     }
 
