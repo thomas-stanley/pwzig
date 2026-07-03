@@ -1,6 +1,13 @@
 const std = @import("std");
 
 pub fn pwgen(io: std.Io, arena: std.mem.Allocator, chars: []const u8, length: usize) ![]const u8 {
+    if (chars.len == 0) {
+        return error.EmptyCharset;
+    }
+    if (length > 255) {
+        return error.InvalidLength;
+    }
+
     const source: std.Random.IoSource = .{ .io = io };
     const rand = source.interface();
 
@@ -15,4 +22,42 @@ pub fn pwgen(io: std.Io, arena: std.mem.Allocator, chars: []const u8, length: us
     }
 
     return password.toOwnedSlice(arena);
+}
+
+test "generates correct length" {
+    const io = std.testing.io;
+    const arena = std.testing.allocator;
+    const chars = "abcdefghijklmnopqrstuvwxyz";
+    const length = 32;
+    const pwd = try pwgen(io, arena, chars, length);
+    defer arena.free(pwd);
+    try std.testing.expectEqual(length, pwd.len);
+}
+
+test "rejects invalid length" {
+    const io = std.testing.io;
+    const arena = std.testing.allocator;
+    const chars = "abcdefghijklmnopqrstuvwxyz";
+    const length = 256;
+    try std.testing.expectError(error.InvalidLength, pwgen(io, arena, chars, length));
+}
+
+test "only uses allowed characters" {
+    const io = std.testing.io;
+    const arena = std.testing.allocator;
+    const length = 16;
+    const chars = "abcdefghijklmnopqrstuvwxyz";
+    const pwd = try pwgen(io, arena, chars, length);
+    defer arena.free(pwd);
+    for (pwd) |c| {
+        try std.testing.expect(std.mem.indexOfScalar(u8, chars, c) != null);
+    }
+}
+
+test "rejects empty charset" {
+    const io = std.testing.io;
+    const arena = std.testing.allocator;
+    const length = 16;
+    const chars = "";
+    try std.testing.expectError(error.EmptyCharset, pwgen(io, arena, chars, length));
 }
