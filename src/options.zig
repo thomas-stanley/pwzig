@@ -1,5 +1,6 @@
 pub const Options = struct {
     help: bool = false,
+    entropy: bool = false,
 
     length: usize = 16,
     lowercase: bool = true,
