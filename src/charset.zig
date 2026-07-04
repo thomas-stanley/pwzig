@@ -7,6 +7,7 @@ pub fn buildCharset(arena: std.mem.Allocator, char_options: options.Options) ![]
     const numbers = "0123456789";
     const symbols = "!@#$%^&*()[]{}<>?";
 
+    // append to the charset based on the bool values in options
     var charset: std.ArrayList(u8) = .empty;
     errdefer charset.deinit(arena);
 

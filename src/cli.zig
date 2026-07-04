@@ -1,6 +1,7 @@
 const std = @import("std");
 const options = @import("options.zig");
 
+// struct for each flag: short for -letter, long for --word, help for information about the flag
 const Flag = struct {
     short: ?[]const u8,
     long: []const u8,
@@ -18,8 +19,9 @@ const flags = [_]Flag{
 
 pub fn arg_parse(args_const: anytype) !options.Options {
     var args = args_const;
-    _ = args.next(); // Executable name
+    _ = args.next(); // executable name
 
+    // init default options
     var user_options = options.Options{};
 
     while (args.next()) |arg| {
@@ -46,6 +48,7 @@ pub fn arg_parse(args_const: anytype) !options.Options {
         }
     }
 
+    // reject if all charset restrictor flags are active
     if (!user_options.lowercase and
         !user_options.uppercase and
         !user_options.numbers and
@@ -58,6 +61,7 @@ pub fn arg_parse(args_const: anytype) !options.Options {
 }
 
 pub fn help_text(stdout: *std.Io.Writer) !void {
+    // iterate through and display the information about each flag
     try stdout.print("Usage: pwzig [OPTIONS]\n\n", .{});
     for (flags) |flag| {
         if (flag.short) |s| {

@@ -1,6 +1,8 @@
 const std = @import("std");
 
 pub fn pwgen(io: std.Io, arena: std.mem.Allocator, chars: []const u8, length: usize) ![]const u8 {
+
+    // raise errors if invalid length or charset
     if (chars.len == 0) {
         return error.EmptyCharset;
     }
@@ -8,12 +10,14 @@ pub fn pwgen(io: std.Io, arena: std.mem.Allocator, chars: []const u8, length: us
         return error.InvalidLength;
     }
 
+    // init random generator
     const source: std.Random.IoSource = .{ .io = io };
     const rand = source.interface();
 
     var password: std.ArrayList(u8) = .empty;
     errdefer password.deinit(arena);
 
+    // generate a random index, fetch the value stored at that index from the charset, and add it to the password
     const chars_size = chars.len;
     for (0..length) |_| {
         const random_index = rand.uintLessThan(usize, chars_size);
