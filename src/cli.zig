@@ -10,6 +10,7 @@ const Flag = struct {
 
 const flags = [_]Flag{
     .{ .short = "h", .long = "help", .help = "Show help" },
+    .{ .short = "e", .long = "show-entropy", .help = "Show entropy of generated password, in bits" },
     .{ .short = "l", .long = "length", .help = "Password length; must be followed by a positive integer less than 256" },
     .{ .short = null, .long = "no-lower", .help = "Disable lowercase letters" },
     .{ .short = null, .long = "no-upper", .help = "Disable uppercase letters" },
@@ -29,6 +30,10 @@ pub fn arg_parse(args_const: anytype) !options.Options {
             std.mem.eql(u8, arg, "--help"))
         {
             user_options.help = true;
+        } else if (std.mem.eql(u8, arg, "-e") or
+            std.mem.eql(u8, arg, "--show-entropy"))
+        {
+            user_options.entropy = true;
         } else if (std.mem.eql(u8, arg, "-l") or
             std.mem.eql(u8, arg, "--length"))
         {
@@ -99,6 +104,7 @@ test "Processes valid length flag" {
 
     try std.testing.expectEqual(@as(u8, 32), output_options.length);
     try std.testing.expect(!output_options.help);
+    try std.testing.expect(!output_options.entropy);
     try std.testing.expect(output_options.lowercase);
     try std.testing.expect(output_options.uppercase);
     try std.testing.expect(output_options.numbers);
@@ -128,6 +134,7 @@ test "Processes valid charset restrictor flag" {
     const output_options = try test_parse(command);
 
     try std.testing.expect(!output_options.help);
+    try std.testing.expect(!output_options.entropy);
     try std.testing.expect(!output_options.lowercase);
     try std.testing.expect(output_options.uppercase);
     try std.testing.expect(output_options.numbers);
