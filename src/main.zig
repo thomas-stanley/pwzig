@@ -20,5 +20,9 @@ pub fn main(init: std.process.Init) !void {
         const chars = try charset.buildCharset(arena, options);
         const pwd = try generator.pwgen(io, arena, chars, options.length);
         try stdout.print("{s}\n", .{pwd});
+        if (options.entropy) {
+            const entropy = try generator.calc_entropy(chars.len, options.length);
+            try stdout.print("Entropy: {d} bits\n", .{entropy});
+        }
     }
 }
