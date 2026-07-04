@@ -32,6 +32,7 @@ pub fn calc_entropy(chars_len: usize, length: usize) !usize {
     if (chars_len == 0) {
         return error.EmptyCharset;
     }
+    // entropy calculated by length of password * log_2 (size of character set)
     const entropy = length * std.math.log2(chars_len);
     return entropy;
 }
