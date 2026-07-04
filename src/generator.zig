@@ -28,6 +28,14 @@ pub fn pwgen(io: std.Io, arena: std.mem.Allocator, chars: []const u8, length: us
     return password.toOwnedSlice(arena);
 }
 
+pub fn calc_entropy(chars_len: usize, length: usize) !usize {
+    if (chars_len == 0) {
+        return error.EmptyCharset;
+    }
+    const entropy = length * std.math.log2(chars_len);
+    return entropy;
+}
+
 test "generates correct length" {
     const io = std.testing.io;
     const arena = std.testing.allocator;
@@ -64,4 +72,17 @@ test "rejects empty charset" {
     const length = 16;
     const chars = "";
     try std.testing.expectError(error.EmptyCharset, pwgen(io, arena, chars, length));
+}
+
+test "generates correct default entropy" {
+    const length = 16;
+    const charset_len = 79;
+    const entropy = try calc_entropy(charset_len, length);
+    try std.testing.expectEqual(96, entropy);
+}
+
+test "entropy rejects empty charset" {
+    const length = 16;
+    const charset_len = 0;
+    try std.testing.expectError(error.EmptyCharset, calc_entropy(charset_len, length));
 }
