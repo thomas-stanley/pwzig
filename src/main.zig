@@ -1,5 +1,6 @@
 const std = @import("std");
 const cli = @import("cli.zig");
+const help = @import("help.zig");
 const charset = @import("charset.zig");
 const generator = @import("generator.zig");
 pub fn main(init: std.process.Init) !void {
@@ -15,7 +16,7 @@ pub fn main(init: std.process.Init) !void {
     // parse args and if help flag then display help text, otherwise generate password
     const options = try cli.arg_parse(args);
     if (options.help) {
-        try cli.help_text(stdout);
+        try help.help_text(stdout);
     } else {
         const chars = try charset.buildCharset(arena, options);
         const pwd = try generator.pwgen(io, arena, chars, options.length);
