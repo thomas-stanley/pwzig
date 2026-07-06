@@ -1,6 +1,5 @@
 const std = @import("std");
 const options = @import("options.zig");
-const help = @import("help.zig");
 
 pub fn arg_parse(args_const: anytype) !options.Options {
     var args = args_const;
@@ -47,18 +46,6 @@ pub fn arg_parse(args_const: anytype) !options.Options {
     }
 
     return user_options;
-}
-
-pub fn help_text(stdout: *std.Io.Writer) !void {
-    // iterate through and display the information about each flag
-    try stdout.print("Usage: pwzig [OPTIONS]\n\n", .{});
-    for (help.flags) |flag| {
-        if (flag.short) |s| {
-            try stdout.print("-{s}, --{s:<15}\t{s}\n", .{ s, flag.long, flag.help });
-        } else {
-            try stdout.print("    --{s:<15}\t{s}\n", .{ flag.long, flag.help });
-        }
-    }
 }
 
 fn test_parse(command: []const u8) !options.Options {
