@@ -18,7 +18,7 @@ pub fn main(init: std.process.Init) !void {
     if (options.help) {
         try help.help_text(stdout);
     } else {
-        const chars = try charset.buildCharset(arena, options);
+        const chars = try charset.build_charset(arena, options);
         const pwd = try generator.pwgen(io, arena, chars, options.length);
         try stdout.print("{s}\n", .{pwd});
         if (options.entropy) {

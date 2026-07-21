@@ -1,7 +1,7 @@
 const std = @import("std");
 const options = @import("options.zig");
 
-pub fn buildCharset(arena: std.mem.Allocator, char_options: options.Options) ![]const u8 {
+pub fn build_charset(arena: std.mem.Allocator, char_options: options.Options) ![]const u8 {
     const lowercase = "abcdefghijklmnopqrstuvwxyz";
     const uppercase = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
     const numbers = "0123456789";
